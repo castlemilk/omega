@@ -20,9 +20,21 @@ name: tests
 on:
   push:
     branches: [main]
+    # Prose-only changes cannot change a test result: no test or code path
+    # reads docs/ or a root-level .md file. Markdown elsewhere (Go testdata,
+    # training_log) still triggers the suite.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   schedule:
     - cron: "0 14 * * *" # 00:00 AEST — the slow suite
+
+permissions:
+  contents: read
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -34,8 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: install
@@ -49,7 +61,10 @@ jobs:
         #   e2e         needs the Go API server and Postgres running
         # The first run of this workflow excluded only `slow` and hit 7 errors from
         # test_e2e_eval trying to reach localhost:5432 and start a Go binary.
-        run: python -m pytest tests/ -q -m "not slow and not integration and not e2e" --no-header
+        # --durations names the slowest tests: about 12 of this step's ~12.5
+        # minutes are spent after 94% of the suite has finished, in tests the
+        # -q output cannot identify.
+        run: python -m pytest tests/ -q -m "not slow and not integration and not e2e" --no-header --durations=15
       - name: substrate is unchanged
         # The suite used to write data/macro_cache.db and the memory DB — files
         # that are committed and asserted by data/.cache_manifest.json. If a test
@@ -68,8 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: install
@@ -84,8 +99,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: install
@@ -118,8 +133,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: "1.25"
           cache: true
