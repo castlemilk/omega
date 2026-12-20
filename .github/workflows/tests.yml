@@ -31,7 +31,7 @@ concurrency:
 jobs:
   fast:
     name: python (fast)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cuttlefish, isolated, linux]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +65,7 @@ jobs:
   slow:
     name: python (slow, nightly)
     if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cuttlefish, isolated, linux]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +81,7 @@ jobs:
 
   quality:
     name: lint + types
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cuttlefish, isolated, linux]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -115,7 +115,7 @@ jobs:
 
   go:
     name: go
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cuttlefish, isolated, linux]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
